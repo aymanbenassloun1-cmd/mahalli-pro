@@ -1,0 +1,14 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اطلب من المحل</title>
+<style>body{font-family:sans-serif;max-width:520px;margin:auto;padding:16px 16px 100px;background:#f6f7fb}.r{display:flex;align-items:center;gap:8px;background:#fff;padding:12px;border-radius:12px;margin-bottom:8px}.r div{flex:1}input{width:70px;font-size:18px;padding:8px}button{position:fixed;bottom:12px;left:16px;right:16px;padding:16px;font-size:18px;border:0;border-radius:14px;background:#0f6b57;color:#fff}</style>
+<h1 id="h">الطلب</h1><div id="l"></div><button id="b">إرسال الطلب عبر واتساب</button>
+<script>
+(async()=>{let d={n:'',p:'',i:[]},err='';try{d=location.hash.length>1?JSON.parse(decodeURIComponent(location.hash.slice(1))):await fetch('/catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok){err='لم يُنشر كتالوج المحل بعد. اطلب من صاحب المحل رابط الطلب.';throw 0}return r.json()})}catch(e){err=err||'تعذر قراءة قائمة المنتجات. تحقق من الإنترنت وأعد المحاولة.'}
+const L=document.getElementById('l'),rows=[];if(d.n)document.getElementById('h').textContent=d.n;
+(d.i||[]).forEach(([name,price,img])=>{const r=document.createElement('div'),t=document.createElement('div'),q=document.createElement('input');r.className='r';t.textContent=name+' — '+Number(price)+' دج';q.type='number';q.min=0;q.placeholder='0';if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(img||'')){const m=document.createElement('img');m.src=img;m.alt='';m.width=m.height=56;m.style.borderRadius='8px';r.append(m)}r.append(t,q);L.append(r);rows.push([String(name),Number(price),q])});
+if(d.s){const p=document.createElement('p');p.textContent='خدماتنا: '+d.s;L.before(p)}
+if(!rows.length){L.textContent=err||'لا توجد منتجات متوفرة حالياً.';document.getElementById('b').hidden=true}
+document.getElementById('b').onclick=()=>{const c=rows.map(([n,p,q])=>[n,p,Math.floor(+q.value)]).filter(x=>x[2]>0);if(!c.length)return alert('اختر كمية أولاً');
+const msg='طلب جديد\n'+c.map(x=>'• '+x[0]+' × '+x[2]).join('\n')+'\nالمجموع التقريبي: '+c.reduce((a,x)=>a+x[1]*x[2],0)+' دج';
+location.href='https://wa.me/'+String(d.p).replace(/\D/g,'')+'?text='+encodeURIComponent(msg)};
+})();
+</script></html>
